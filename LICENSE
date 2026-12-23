@@ -19,11 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-Note on third-party assets and bundled dependencies:
-Three exterior window photos (ruka.webp, tromso.webp, manhattan.webp) are licensed
-under CC BY-SA 2.0 / CC BY-SA 4.0 from Wikimedia Commons, ten audio tracks are
-Public Domain (PD-USGov) or CC0 1.0, and bundled open-source libraries retain
-their respective licenses. See THIRD_PARTY_NOTICES.md for complete attributions
-and license texts.
