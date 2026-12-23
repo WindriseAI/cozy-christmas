@@ -11,6 +11,7 @@
   color: var(--deed-ink);
   font-size: 14px;
   line-height: 1.5;
+  overflow-x: hidden;
   overflow-wrap: anywhere;
 }
 
@@ -62,6 +63,7 @@
 }
 
 .deed-layout {
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-padding-block: 14px;
@@ -70,10 +72,10 @@
 .deed-editor {
   display: flex;
   flex-direction: column;
-  padding: 16px 3px 4px;
-  gap: 14px;
+  overflow-x: hidden;
+  padding: 14px 3px 4px;
+  gap: 12px;
 }
-
 .deed-editor > * {
   flex: none;
 }
@@ -154,20 +156,32 @@
 }
 
 .deed-pending {
-  width: 100%;
-  height: min(49dvh, 485px);
+  width: min(100%, 340px);
+  aspect-ratio: 3 / 4;
+  max-height: min(49dvh, 460px);
   display: grid;
   justify-items: center;
   align-content: center;
   gap: 8px;
+  border-radius: 12px;
   color: var(--deed-ink);
+  background: rgb(255 244 224 / 7%);
+  box-shadow: inset 0 0 0 1px rgb(255 234 196 / 14%);
+}
+
+.deed-pending-skeleton {
+  animation: deed-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes deed-pulse {
+  0%, 100% { background-color: rgb(255 244 224 / 6%); }
+  50% { background-color: rgb(255 244 224 / 13%); }
 }
 
 .deed-pending button {
   min-height: 44px;
   color: var(--deed-gold);
 }
-
 .deed-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -274,6 +288,23 @@
   color: var(--deed-gold);
 }
 
+.deed-meta-line {
+  color: rgb(255 240 214 / 84%);
+  font-size: 13px;
+}
+
+.deed-hint {
+  margin-top: -4px;
+  color: rgb(255 240 214 / 82%);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.deed-privacy {
+  color: rgb(255 232 192 / 72%);
+  font-size: 12px;
+  line-height: 1.5;
+}
 .deed-signature {
   display: flex;
   align-items: center;
@@ -296,12 +327,45 @@
 .deed-more summary {
   line-height: 22px;
   min-height: 44px;
-  padding: 11px 3px;
+  padding: 10px 3px;
   font-weight: 550;
 }
 
-.deed-more > a,
-.deed-more button {
+.deed-more-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-bottom: 10px;
+}
+
+.deed-more-grid > a,
+.deed-more-grid > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  color: var(--deed-gold);
+  background: rgb(255 246 228 / 7%);
+  box-shadow: inset 0 0 0 1px rgb(255 238 206 / 16%);
+  border-radius: 13px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.deed-subdetails {
+  border-top: 1px solid rgb(255 238 206 / 12%);
+}
+
+.deed-subdetails > summary {
+  font-size: 13px;
+  color: rgb(255 242 220 / 82%);
+}
+
+.deed-subdetails > button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -310,12 +374,14 @@
   min-height: 44px;
   padding: 6px;
   color: var(--deed-gold);
-  border-radius: 14px;
+  background: rgb(255 246 228 / 8%);
+  border-radius: 13px;
 }
 
 .deed-more svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
+  flex: none;
 }
 
 .deed-more details[open] {
@@ -326,7 +392,6 @@
   display: inline;
   text-underline-offset: 3px;
 }
-
 @media (min-width: 760px) and (min-height: 540px) {
   .deed-heading .deed-edit-link {
     display: none;
@@ -391,12 +456,18 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .deed-switch button,
-  .deed-more button {
+  .deed-more button,
+  .deed-more-grid > a,
+  .deed-modal .deed-primary,
+  .deed-modal .deed-secondary {
     transition: transform 120ms var(--deed-ease);
   }
 
   .deed-switch button:active:not(:focus-visible),
-  .deed-more button:active:not(:focus-visible) {
+  .deed-more button:active:not(:focus-visible),
+  .deed-more-grid > a:active:not(:focus-visible),
+  .deed-modal .deed-primary:active:not(:focus-visible),
+  .deed-modal .deed-secondary:active:not(:focus-visible) {
     transform: scale(.97);
   }
 }
@@ -404,5 +475,9 @@
 @media (prefers-reduced-motion: reduce) {
   .deed-switch::before {
     transition: none;
+  }
+
+  .deed-pending-skeleton {
+    animation: none;
   }
 }

@@ -5,7 +5,6 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import {
   Camera,
   Images,
-  UsersRound,
   Disc3,
   TreePine,
   House,
@@ -106,7 +105,7 @@ function photoMeta(cards:PolaroidMemory[]){
 
 function readTree(): ReturnType<typeof decodeStateFromHash> & { share?: ChristmasShareState } {
   let share = readEmbeddedShare();
-  if (!share && location.hash.startsWith('#c=v2.')) {
+  if (!share && (location.hash.startsWith('#c=v2.') || location.hash.startsWith('#c=v3.'))) {
     try {
       share = decodeShare(location.hash.slice(3));
     } catch {
@@ -1077,10 +1076,14 @@ export default function App() {
           )}
 
           {invited && !anyModalOpen && !showSharedFrost && (
-            <aside data-glass-host="" data-cabin-glass="bar" className="invitation pointer-events-auto flex min-w-0 items-center rounded-3xl pl-3 text-xs text-[#f6eedf]">
+            <aside data-glass-host="" data-cabin-glass="bar" className="invitation pointer-events-auto flex min-w-0 items-center gap-1 rounded-3xl pl-3 text-xs text-[#f6eedf]">
               <CabinGlass/>
               <p className="line-clamp-2 break-all" title={greeting}>{greeting}</p>
-              {!source && <button className="min-h-11 shrink-0 px-2 text-[#ffdb9b]" onClick={()=>{setInvited(false);setAddGiftOpen(true)}}>我也挂一份</button>}
+              {!portable ? (
+                <a className="flex min-h-11 shrink-0 items-center px-2 font-medium text-[#ffdb9b] whitespace-nowrap hover:underline" data-testid="make-my-own-tree" href={location.href.split('#')[0]}>我也做一座</a>
+              ) : !source && (
+                <button className="min-h-11 shrink-0 px-2 font-medium text-[#ffdb9b] whitespace-nowrap" onClick={()=>{setInvited(false);setAddGiftOpen(true)}}>我也挂一份</button>
+              )}
               <button className="flex min-h-11 min-w-11 items-center justify-center" onClick={()=>setInvited(false)} aria-label="收起寄语"><X size={16}/></button>
             </aside>
           )}
@@ -1360,9 +1363,6 @@ export default function App() {
               })}><Snowflake/>霜窗</button>
             <button data-testid="add-memory" onClick={() => openMemory()}><Images/>挂回忆</button>
             <button data-testid="capture-photo" onClick={savePhoto} aria-label="保存当前画面"><Camera/>拍照</button>
-            <button aria-label="邀请一起装饰" data-testid="invite-tree" onClick={() => handleOpenShare(true)}>
-              <UsersRound/>邀请
-            </button>
             <button className="noel-send" onClick={() => handleOpenShare()} aria-label="分享圣诞树，送给朋友">
               <Share2/>分享
             </button>

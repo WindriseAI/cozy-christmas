@@ -5,7 +5,7 @@ import type { FrostCardExportResult } from '@/ui/ViralPoster';
 import { carols } from '@/lib/recordings';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { snowClip, snowFormat, treeTemplate } from '@/ui/relayExport';
-import { Check, Copy, Download, FileCode2, Share2, SlidersHorizontal } from 'lucide-react';
+import { Check, Copy, Download, FileCode2, Share2 } from 'lucide-react';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import {
   GlassDialog,
@@ -65,7 +65,6 @@ export default function ShareModal({
   snowIntensity,
   snapshotDataUrl,
   onUpdateMeta,
-  onOpenCustomize,
   onClose,
   relay,
   defaultInvite = false
@@ -176,6 +175,7 @@ export default function ShareModal({
       : location.href.split('#')[0] + hash + (includePhotos && fragments ? fragments : '');
   const url = canonicalRelay ? relayUrl : legacyUrl;
   const longLinkWarning = !localOnly && !portable && Boolean(url) && url.length > 4000;
+  const canCopyLink = !localOnly && !portable && Boolean(url) && !music;
 
   useEffect(() => {
     if (!hasPhotos || portable || canonicalRelay) return;
@@ -212,8 +212,6 @@ export default function ShareModal({
   const [poster, setPoster] = useState<{ request: typeof request; card: FrostCardExportResult }>();
   const [failure, setFailure] = useState<typeof request>();
   const failed = failure === request;
-  // Only the current revision may be exported. Keep the previous print in place
-  // during edits, but remove it immediately on mode, photo or consent changes.
   const current = poster?.request === request ? poster.card : undefined;
   const preview = !failed && poster && poster.request.mode === request.mode &&
     poster.request.snapshotDataUrl === request.snapshotDataUrl &&
@@ -231,9 +229,12 @@ export default function ShareModal({
     }
   }, [preview]);
 
+  const firstRenderRef = useRef(true);
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
+    const delay = firstRenderRef.current ? 0 : 120;
+    firstRenderRef.current = false;
     const timer = window.setTimeout(async () => {
       try {
         const { generateFrostCardResult } = await import('@/ui/ViralPoster');
@@ -255,7 +256,7 @@ export default function ShareModal({
       } catch {
         if (!signal.aborted) setFailure(request);
       }
-    }, 65);
+    }, delay);
     return () => {
       controller.abort();
       window.clearTimeout(timer);
@@ -283,7 +284,7 @@ export default function ShareModal({
     } else if (hasFrost) {
       toast.success('已复制霜窗链接，朋友打开可看笔迹并回一笔');
     } else {
-      toast.success('已复制圣诞树链接');
+      toast.success('已复制分享链接，直接发给微信或好友即可打开');
     }
   };
 
@@ -299,11 +300,7 @@ export default function ShareModal({
             : state.greeting,
         url
       });
-      if (hasPhotos && !includePhotos) {
-        toast.success('链接已交由系统分享（未附自定义照片）');
-      } else {
-        toast.success('已调起系统分享');
-      }
+      toast.success(hasPhotos && !includePhotos ? '链接已交由系统分享（未附自定义照片）' : '已调起系统分享');
     } catch (err) {
       if ((err as Error)?.name === 'AbortError') return;
       toast.error('系统分享未完成，请改用复制链接或保存贺卡图');
@@ -312,7 +309,7 @@ export default function ShareModal({
 
   const ensureMediaConsent = () => {
     if (!relayHasMedia || includeMedia) return true;
-    toast.info('这份内容含有媒体。请先勾选「包含媒体」，确认后再生成分享内容。');
+    toast.info('请先勾选「包含媒体记忆」，确认后再生成分享内容。');
     return false;
   };
 
@@ -324,7 +321,13 @@ export default function ShareModal({
     }
     setRelayCopied(true);
     window.setTimeout(() => setRelayCopied(false), 2500);
-    toast.success(relayMode === 'invite' ? '邀请已复制，朋友打开后可一起装饰' : '分享内容已复制');
+    toast.success(
+      relayMode === 'invite'
+        ? '邀请链接已复制，朋友点开即可一起装饰'
+        : relayMode === 'joined'
+          ? '合挂链接已复制，发回给对方即可打开'
+          : '分享链接已复制，发给微信好友即可直接打开'
+    );
   };
 
   const handleRelayExport = async (template = false, native = false) => {
@@ -348,7 +351,11 @@ export default function ShareModal({
         toast.info('系统不支持分享网页文件，已改为下载');
         return;
       }
-      toast.success(template ? '已生成同款模板，打开就能重新装饰' : '已生成互动网页，请把下载的文件发给朋友');
+      toast.success(
+        template
+          ? '已保存同款模板，打开就能重新装饰'
+          : '已保存离线网页，发给微信好友后请用浏览器打开'
+      );
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') return;
       toast.error(native ? '系统分享未完成，请保存网页后发送' : error instanceof Error ? error.message : '互动网页打包失败，请保存贺卡图');
@@ -361,9 +368,9 @@ export default function ShareModal({
     if (!canonicalRelay || localOnly || !relayUrl || !('share' in navigator) || !ensureMediaConsent()) return;
     try {
       await navigator.share({ title: canonicalRelay.host.name, text: canonicalRelay.greeting, url: relayUrl });
-      toast.success('分享内容已交由系统发送');
+      toast.success('分享链接已交由系统发送');
     } catch (error) {
-      if ((error as Error)?.name !== 'AbortError') toast.error('系统分享未完成，请改用复制分享内容');
+      if ((error as Error)?.name !== 'AbortError') toast.error('系统分享未完成，请改用复制分享链接');
     }
   };
 
@@ -399,8 +406,8 @@ export default function ShareModal({
       window.setTimeout(() => URL.revokeObjectURL(a.href), 30000);
       toast.success(
         hasPhotos
-          ? '互动贺卡网页已保存（含完整照片与笔迹）'
-          : '互动贺卡网页已保存（发给朋友用浏览器打开即可互动）'
+          ? '离线网页已保存（含照片与笔迹，微信发送后请用浏览器打开）'
+          : '离线网页已保存（发给微信好友后请用浏览器打开）'
       );
     } catch {
       toast.error('互动网页打包失败，请保存上方的贺卡图或重新打开页面再试');
@@ -410,8 +417,12 @@ export default function ShareModal({
   };
 
   const handleDownload = () => {
+    if (failed) {
+      setRetry(value => value + 1);
+      return;
+    }
     if (!posterUrl || posterBlob?.size === 0) {
-      toast.error('贺卡图尚未生成，请稍候再试');
+      toast.info('正在生成高清贺卡，请稍候片刻');
       return;
     }
     const a = document.createElement('a');
@@ -434,16 +445,27 @@ export default function ShareModal({
     toast.success('已导出完整 config.js（含照片、圣诞帽、礼物、笔迹与密信）');
   };
 
-  const imageButtonLabel = invite ? '保存房产证' : isCoDrawn ? '保存合画贺卡图' : hasFrost ? '保存霜窗贺卡图' : '保存贺卡图';
   const joined = relayMode === 'joined';
+  const imageButtonLabel = failed
+    ? '重新生成贺卡'
+    : !current
+      ? (invite ? '生成房产证…' : '生成贺卡中…')
+      : invite ? '保存房产证' : isCoDrawn ? '保存合画图' : hasFrost ? '保存霜窗图' : '保存贺卡图';
+  const offlineButtonLabel = relayBusy || busy
+    ? '正在打包…'
+    : invite ? '保存邀请网页' : joined ? '保存合挂网页' : '保存离线网页';
+  const linkCopied = canonicalRelay ? relayCopied : copied;
+  const linkButtonLabel = linkCopied
+    ? '已复制链接'
+    : invite ? '复制邀请链接' : joined ? '复制合挂链接' : '复制分享链接';
   const canExportConfig = !canonicalRelay ||
     (relayMode === 'solo' && !relay?.style && !relay?.items.some(item => item.id.startsWith('memory-')));
   const title = invite ? '送你一间圣诞屋' : joined ? '送回我们的圣诞屋' : isCoDrawn ? '带走这份霜窗合画' :
     hasFrost ? '寄出霜窗来信' : '寄一张圣诞贺卡';
-  const description = invite ? '把邀请网页发给对方，等对方添上装饰再回传。' :
-    joined ? '合挂网页保留了你们两人的装饰，可以发回给对方。' :
-    hasFrost ? '打开互动网页就能重播霜窗笔迹。' : '打开互动网页就能看树、拆礼物。';
-  const qrVisible = request.shareUrl && request.shareUrl.length <= 1800;
+  const description = invite ? '发给对方后，TA 可以往树上再挂一份回忆并回传。' :
+    joined ? '已封存你们两人的装饰，发回给对方即可收藏。' :
+    hasFrost ? '打开链接或离线网页就能重播你的霜窗笔迹。' : '发给朋友点开就能看树、拆礼盒、听圣诞唱片。';
+  const qrVisible = Boolean(request.shareUrl) && request.shareUrl.length <= 1800;
   const editor = useRef<HTMLDivElement>(null);
 
   return (
@@ -485,11 +507,11 @@ export default function ShareModal({
                     hasFrost ? '霜窗贺卡预览图' : '圣诞屋专属贺卡'}
                 />
               ) : (
-                <div className="deed-pending" role="status">
+                <div className={`deed-pending ${failed ? '' : 'deed-pending-skeleton'}`} role="status">
                   {failed ? <>
                     <span>暂时无法生成图片</span>
                     <button type="button" onClick={() => setRetry(value => value + 1)}>重新生成</button>
-                  </> : '正在制作纪念卡…'}
+                  </> : '正在制作高清纪念卡…'}
                 </div>
               )}
             </div>
@@ -520,29 +542,16 @@ export default function ShareModal({
               </fieldset>
             )}
 
-            {qrVisible && (
-              <p className="deed-notice">扫码可查看分享内容，祝福、笔迹与密信未加密，请只发给信任的人。</p>
-            )}
-            <div className="deed-actions">
-              <GlassButton data-testid="download-frost-card-btn" material="tinted" className={import.meta.env.PROD ? 'deed-secondary' : 'deed-primary'}
-                icon={<Download />} disabled={!current} onClick={handleDownload}>
-                {imageButtonLabel}
-              </GlassButton>
-              {canShareImage && (
-                <GlassButton data-testid="native-share-image-btn" material="tinted" className="deed-secondary"
-                  icon={<Share2 />} disabled={sharingImage || !posterBlob} onClick={handleShareImageFile}>
-                  {sharingImage ? '正在分享…' : invite ? '分享房产证' : '分享贺卡图'}
-                </GlassButton>
-              )}
-            </div>
-
             <div className="deed-includes">
-              <p>{description}</p>
-              {relayPreview && <p>
-                {relayPreview.giftCount} 份礼物
-                {relayPreview.hasSecretLetter && ' · 1 封密信'}
-                {relayPreview.hasFrost && ' · 霜窗笔迹'}
-              </p>}
+              <p className="deed-meta-line">
+                {relayPreview ? (
+                  <>
+                    {relayPreview.giftCount} 份礼物
+                    {relayPreview.hasSecretLetter && ' · 1 封密信'}
+                    {relayPreview.hasFrost && ' · 霜窗笔迹'}
+                  </>
+                ) : description}
+              </p>
               {canonicalRelay && relayHasMedia && (
                 <label>
                   <input type="checkbox" checked={includeMedia} disabled={relayBusy}
@@ -554,15 +563,12 @@ export default function ShareModal({
                 <label>
                   <input type="checkbox" checked={includePhotos} disabled={busy}
                     onChange={event => setIncludePhotos(event.target.checked)} />
-                  {fragmentsFailed || portable ? '在互动网页中包含照片' : '在链接和互动网页中包含照片'}
+                  {fragmentsFailed || portable ? '在离线网页中包含照片' : '在链接和离线网页中包含照片'}
                 </label>
-              )}
-              {canonicalRelay && relayHasMedia && !includeMedia && (
-                <p>图片只保留画面。发送互动网页前，请确认附上原始附件。</p>
               )}
               {!invite && (dedication.to || dedication.from) && (
                 <div className="deed-signature">
-                  <span>互动网页署名：{dedication.from || '我'} 送给 {dedication.to || '你'}</span>
+                  <span>离线网页署名：{dedication.from || '我'} 送给 {dedication.to || '你'}</span>
                   {editable && <button type="button" disabled={busy || relayBusy} onClick={() => {
                     const empty = { to: '', from: '' };
                     setDedication(empty);
@@ -570,75 +576,160 @@ export default function ShareModal({
                   }}>清除署名</button>}
                 </div>
               )}
-              {music && <p className="deed-notice">自选音乐《{music}》会随互动网页一起发送。</p>}
-              {canonicalRelay && !localOnly && !portable && (!relayHasMedia || includeMedia) && !qrVisible &&
-                <p>内容超出二维码容量，请保存互动网页后发送。</p>}
-              {longLinkWarning && <p>链接约 {Math.ceil(url.length / 1000)}K 字符，聊天软件可能截断，建议发送网页文件。</p>}
-              {!qrVisible && <p className="deed-notice">祝福、笔迹与密信未加密，请只发给信任的人。</p>}
+              {music && <p className="deed-notice">含自选音乐《{music}》，将随离线网页一起发送。</p>}
+              {longLinkWarning && <p className="deed-notice">链接较长（约 {Math.ceil(url.length / 1000)}K 字符），如聊天软件截断请改发离线网页。</p>}
             </div>
 
-            {import.meta.env.PROD && (
-              <GlassButton data-testid={canonicalRelay ? 'relay-save-offline-btn' : 'save-offline-card-btn'}
-                material="tinted" className="deed-primary deed-web" aria-busy={relayBusy || busy} icon={<FileCode2 />}
-                disabled={relayBusy || busy} onClick={() => canonicalRelay ? handleRelayExport() : saveCard()}>
-                {relayBusy || busy ? '正在准备…' : invite ? '保存邀请网页' : joined ? '保存合挂网页' : '保存互动网页'}
-              </GlassButton>
+            {canCopyLink ? (
+              <>
+                <GlassButton
+                  data-testid={canonicalRelay ? (relayMode === 'solo' ? 'relay-copy-card-link-btn' : 'relay-copy-share-btn') : 'copy-share-link-btn'}
+                  material="tinted"
+                  className="deed-primary deed-web"
+                  icon={linkCopied ? <Check /> : <Copy />}
+                  disabled={relayBusy}
+                  onClick={canonicalRelay ? handleRelayCopy : handleCopy}
+                >
+                  {linkButtonLabel}
+                </GlassButton>
+                <div className="deed-actions">
+                  <GlassButton
+                    data-testid="download-frost-card-btn"
+                    material="tinted"
+                    className="deed-secondary"
+                    icon={<Download />}
+                    aria-busy={!current && !failed}
+                    disabled={!current && !failed}
+                    onClick={handleDownload}
+                  >
+                    {imageButtonLabel}
+                  </GlassButton>
+                  {import.meta.env.PROD && (
+                    <GlassButton
+                      data-testid={canonicalRelay ? 'relay-save-offline-btn' : 'save-offline-card-btn'}
+                      material="tinted"
+                      className="deed-secondary"
+                      aria-busy={relayBusy || busy}
+                      icon={<FileCode2 />}
+                      disabled={relayBusy || busy}
+                      onClick={() => canonicalRelay ? handleRelayExport() : saveCard()}
+                    >
+                      {offlineButtonLabel}
+                    </GlassButton>
+                  )}
+                </div>
+              </>
+            ) : (
+              <>
+                {import.meta.env.PROD && (
+                  <GlassButton
+                    data-testid={canonicalRelay ? 'relay-save-offline-btn' : 'save-offline-card-btn'}
+                    material="tinted"
+                    className="deed-primary deed-web"
+                    aria-busy={relayBusy || busy}
+                    icon={<FileCode2 />}
+                    disabled={relayBusy || busy}
+                    onClick={() => canonicalRelay ? handleRelayExport() : saveCard()}
+                  >
+                    {offlineButtonLabel}
+                  </GlassButton>
+                )}
+                <div className="deed-actions">
+                  <GlassButton
+                    data-testid="download-frost-card-btn"
+                    material="tinted"
+                    className={import.meta.env.PROD ? 'deed-secondary' : 'deed-primary'}
+                    icon={<Download />}
+                    aria-busy={!current && !failed}
+                    disabled={!current && !failed}
+                    onClick={handleDownload}
+                  >
+                    {imageButtonLabel}
+                  </GlassButton>
+                  {canShareImage && (
+                    <GlassButton
+                      data-testid="native-share-image-btn"
+                      material="tinted"
+                      className="deed-secondary"
+                      icon={<Share2 />}
+                      disabled={sharingImage || !posterBlob}
+                      onClick={handleShareImageFile}
+                    >
+                      {sharingImage ? '正在分享…' : invite ? '分享房产证' : '分享贺卡图'}
+                    </GlassButton>
+                  )}
+                </div>
+                {import.meta.env.PROD && (
+                  <p className="deed-hint">
+                    {canonicalRelay && relayHasMedia && !includeMedia
+                      ? '勾选上方「包含媒体记忆」后可打包照片与音视频一起发送。'
+                      : '离线网页断网也能打开；微信发给好友后，点右上角用浏览器打开即可互动。'}
+                  </p>
+                )}
+              </>
             )}
 
+            <p className="deed-privacy">
+              {qrVisible
+                ? '贺卡已附扫码直达二维码 · 内容未加密，请只发给信任的人'
+                : '祝福、笔迹与密信未加密，请只发给信任的人'}
+            </p>
+
             <details className="deed-more">
-              <summary>更多分享与导出</summary>
-              {canonicalRelay && import.meta.env.PROD && 'share' in navigator && 'canShare' in navigator && (
-                <button type="button" disabled={relayBusy} onClick={() => handleRelayExport(false, true)}>
-                  {readyFile ? '分享网页文件' : '准备系统分享'}
-                </button>
-              )}
-              {!canonicalRelay && !portable && <>
-                <button type="button" data-testid={localOnly ? 'copy-local-link-btn' : 'copy-share-link-btn'}
-                  disabled={!url} onClick={handleCopy}>
-                  {copied ? <Check /> : <Copy />}
-                  {localOnly ? copied ? '已复制本机地址' : '复制本机预览链接' : copied ? '已复制链接' : '复制分享链接'}
-                </button>
-                {!localOnly && 'share' in navigator &&
-                  <button type="button" disabled={!url} onClick={handleShareLink}>发给朋友</button>}
-              </>}
-              {canonicalRelay && !localOnly && (relayMode === 'solo' || relayUrl) && (
-                <button type="button" data-testid={relayMode === 'solo' ? 'relay-copy-card-link-btn' : 'relay-copy-share-btn'}
-                  disabled={relayBusy || !relayUrl} onClick={handleRelayCopy}>
-                  {relayCopied ? <Check /> : <Copy />}
-                  {relayCopied ? '已复制' : invite ? '复制当前邀请' : joined ? '复制合成版' : '复制分享内容'}
-                </button>
-              )}
-              {canonicalRelay && relayUrl && 'share' in navigator && (
-                <button type="button" data-testid="relay-system-share-btn" disabled={relayBusy}
-                  onClick={handleRelaySystemShare}><Share2 />分享链接</button>
-              )}
-              {snapshotDataUrl && !hasFrost && <>
-                <a href={snapshotDataUrl} download="北境星光-壁纸.jpg">保存原图壁纸</a>
-                {snowFormat() && <button type="button" onClick={recordSnow}>
-                  {recording ? '取消录制' : '生成 6 秒落雪视频'}
-                </button>}
-              </>}
-              {import.meta.env.PROD && canonicalRelay && relay?.mode === 'solo' && (
-                <button type="button" disabled={relayBusy} onClick={() => handleRelayExport(true)}>保存同款模板（仅装饰）</button>
-              )}
-              {editable && <button type="button" onClick={() => {
-                onClose();
-                onOpenCustomize();
-              }}><SlidersHorizontal />全部定制</button>}
+              <summary>更多导出与署名</summary>
+              <div className="deed-more-grid">
+                {canCopyLink && 'share' in navigator && (
+                  <button type="button" data-testid="relay-system-share-btn" disabled={relayBusy}
+                    onClick={canonicalRelay ? handleRelaySystemShare : handleShareLink}>
+                    <Share2 />系统分享链接
+                  </button>
+                )}
+                {canCopyLink && canShareImage && (
+                  <button type="button" data-testid="native-share-image-btn" disabled={sharingImage || !posterBlob}
+                    onClick={handleShareImageFile}>
+                    <Share2 />{sharingImage ? '正在分享…' : '分享贺卡图'}
+                  </button>
+                )}
+                {canonicalRelay && import.meta.env.PROD && 'share' in navigator && 'canShare' in navigator && (
+                  <button type="button" disabled={relayBusy} onClick={() => handleRelayExport(false, true)}>
+                    <FileCode2 />{readyFile ? '分享网页文件' : '系统分享网页'}
+                  </button>
+                )}
+                {!canonicalRelay && localOnly && !portable && (
+                  <button type="button" data-testid="copy-local-link-btn" disabled={!url} onClick={handleCopy}>
+                    {copied ? <Check /> : <Copy />}{copied ? '已复制本机地址' : '复制本机预览'}
+                  </button>
+                )}
+                {snapshotDataUrl && !hasFrost && (
+                  <a href={snapshotDataUrl} download="北境星光-壁纸.jpg">
+                    <Download />保存原图壁纸
+                  </a>
+                )}
+                {snapshotDataUrl && !hasFrost && snowFormat() && (
+                  <button type="button" onClick={recordSnow}>
+                    {recording ? '取消录制' : '6 秒落雪视频'}
+                  </button>
+                )}
+                {import.meta.env.PROD && canonicalRelay && relay?.mode === 'solo' && (
+                  <button type="button" disabled={relayBusy} onClick={() => handleRelayExport(true)}>
+                    保存同款模板
+                  </button>
+                )}
+              </div>
 
               {canExportConfig && (
-                <details>
-                  <summary>高级导出</summary>
+                <details className="deed-subdetails">
+                  <summary>导出 config.js（自部署用）</summary>
                   <label>
                     <input type="checkbox" checked={configConsent} onChange={event => setConfigConsent(event.target.checked)} />
-                    确认导出完整配置，包括照片、礼物与密信
+                    确认导出完整配置（含照片、礼物与密信）
                   </label>
                   <button type="button" disabled={!configConsent} onClick={handleExportConfig}>
-                    <FileCode2 />导出 config.js
+                    <FileCode2 />下载 config.js
                   </button>
                 </details>
               )}
-              <details>
+              <details className="deed-subdetails">
                 <summary>窗景与音乐来源</summary>
                 <p><a className="underline" href="https://commons.wikimedia.org/wiki/File:Aurora_Borealis_Troms%C3%B8_Norway.jpg" target="_blank" rel="noreferrer">挪威极光 · Andi Gentsch</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noreferrer">CC BY-SA 2.0</a></p>
                 <p><a className="underline" href="https://commons.wikimedia.org/wiki/File:New_York_City_Skyline_at_night.jpg" target="_blank" rel="noreferrer">纽约夜景 · Jerry Steinfield</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></p>

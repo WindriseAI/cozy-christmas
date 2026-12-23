@@ -44,8 +44,8 @@
   background:var(--candle); color:#362216; box-shadow:inset 0 1px #fffae7,0 2px 9px #23130145;
 }
 .noel-dock {
-  display:grid; grid-template-columns:repeat(6, 1fr); align-self:center;
-  width:min(508px,100%); gap:3px; padding:6px; border-radius:30px;
+  display:grid; grid-template-columns:repeat(5, 1fr); align-self:center;
+  width:min(436px,100%); gap:3px; padding:6px; border-radius:30px;
 }
 .noel-dock button {
   display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -189,8 +189,7 @@
 }
 @media(max-width:339px) {
   .room-nav.noel-nav button:not(.studio-close) {font-size:13px;letter-spacing:0}
-  .noel-dock {grid-template-columns:repeat(6,minmax(0,1fr));padding:2px}
-  .noel-dock button {font-size:13px}
+  .noel-dock {grid-template-columns:repeat(5,minmax(0,1fr));padding:2px}
   [data-tree-mode=solo]:has([data-testid=hearth-hotspot]) footer:has(.noel-dock) {padding-inline:2px 50px}
   [data-tree-mode=solo]:has(.noel-dock) [data-testid=hearth-hotspot] {right:3px}
   .noel-header:has(.invitation) > div:first-child {max-width:68px}
