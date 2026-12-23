@@ -1,0 +1,408 @@
+.cabin-modal-surface.deed-modal {
+  --deed-ink: #fff6e6;
+  --deed-gold: #ffe0a0;
+  --deed-line: rgb(255 238 206 / 24%);
+  --deed-ease: cubic-bezier(.23, 1, .32, 1);
+  width: min(464px, 100vw - 18px);
+  max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: 9px clamp(12px, 3.7vw, 20px) 14px;
+  border-radius: 28px;
+  gap: 8px;
+  color: var(--deed-ink);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.deed-heading,
+.deed-actions,
+.deed-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.deed-heading {
+  flex: none;
+  justify-content: space-between;
+  padding-left: 4px;
+}
+
+.deed-heading > :first-child {
+  font-size: clamp(18px, 5vw, 21px);
+  line-height: 1.4;
+  letter-spacing: .04em;
+}
+
+.deed-heading button {
+  flex: none;
+  height: 44px;
+  padding-inline: 16px;
+  color: var(--deed-ink);
+  background: rgb(255 248 234 / 12%);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 24%);
+}
+
+.deed-heading .deed-edit-link {
+  min-width: 44px;
+  margin-left: auto;
+  padding-inline: 4px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--deed-gold);
+  font-size: 14px;
+}
+
+.deed-layout,
+.deed-editor,
+.deed-print,
+.deed-proof {
+  min-width: 0;
+  min-height: 0;
+}
+
+.deed-layout {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 14px;
+}
+
+.deed-editor {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 3px 4px;
+  gap: 14px;
+}
+
+.deed-editor > * {
+  flex: none;
+}
+
+.deed-modal :is(button, summary, a, input) {
+  touch-action: manipulation;
+}
+
+.deed-modal :is(button, summary, a, input[type="checkbox"]) {
+  cursor: pointer;
+}
+
+.deed-modal button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.deed-switch {
+  position: relative;
+  isolation: isolate;
+  gap: 0;
+  border-radius: 26px;
+  padding: 4px;
+  margin-bottom: 14px;
+  background: rgb(13 18 25 / 30%);
+  box-shadow: inset 0 1px 3px rgb(13 15 18 / 24%), 0 1px 0 rgb(255 255 255 / 16%);
+}
+
+.deed-switch::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  z-index: -1;
+  width: calc(50% - 4px);
+  border-radius: 22px;
+  background: linear-gradient(170deg, rgb(255 246 222 / 27%), rgb(255 250 240 / 10%));
+  box-shadow: inset 0 1px 1px #fff7db80, inset 0 -1px 2px #fff3, 0 3px 9px #14100929;
+  transition: transform 180ms var(--deed-ease);
+}
+
+.deed-switch[data-invite="true"]::before {
+  transform: translateX(100%);
+}
+
+.deed-switch button {
+  min-width: 0;
+  min-height: 44px;
+  flex: 1;
+  border-radius: 22px;
+  font-weight: 500;
+  color: #f2e7d6;
+}
+
+.deed-switch button[aria-pressed="true"] {
+  font-weight: 650;
+  color: var(--deed-gold);
+}
+
+.deed-proof {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 3px;
+}
+
+.deed-proof img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 3px;
+  box-shadow: 0 6px 16px #100e1633, 0 1px 3px #15090340;
+}
+
+.deed-proof img[data-ready="false"] {
+  pointer-events: none;
+}
+
+.deed-pending {
+  width: 100%;
+  height: min(49dvh, 485px);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  color: var(--deed-ink);
+}
+
+.deed-pending button {
+  min-height: 44px;
+  color: var(--deed-gold);
+}
+
+.deed-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+  gap: 10px 12px;
+}
+
+.deed-full {
+  grid-column: 1 / -1;
+}
+
+.deed-fields label {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 550;
+  color: #f8e6c8;
+}
+
+.deed-fields :is(input, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 5px;
+  border: 1px solid var(--deed-line);
+  border-radius: 13px;
+  padding: 9px 12px;
+  color: var(--deed-ink);
+  background: rgb(14 16 22 / 32%);
+  box-shadow: inset 0 2px 5px #170e081c, 0 1px 1px #fff1;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  resize: vertical;
+}
+
+.deed-fields :is(input, textarea)::placeholder {
+  color: #d4c7b6;
+}
+
+.deed-modal :is(input, textarea, summary, a, button):focus-visible {
+  outline: 2px solid var(--deed-gold);
+  outline-offset: -2px;
+}
+
+.deed-actions button,
+.deed-modal .deed-web {
+  min-width: 0;
+  min-height: 46px;
+  height: auto;
+  gap: 6px;
+  padding: 10px 6px;
+  font-size: 14px;
+  font-weight: 650;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.deed-actions button {
+  flex: 1;
+}
+
+.deed-modal .deed-primary {
+  background-color: #f7d08c;
+  color: #341d0e;
+  text-shadow: none;
+}
+
+.deed-modal .deed-secondary {
+  background-color: rgb(255 246 228 / 13%);
+  color: var(--deed-ink);
+  box-shadow: inset 0 0 0 1px var(--deed-line);
+}
+
+.deed-includes,
+.deed-more details {
+  color: #f6ead7;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.deed-includes p + p,
+.deed-more p + p {
+  margin-top: 4px;
+}
+
+.deed-includes label,
+.deed-more label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.deed-modal input[type="checkbox"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--deed-gold);
+}
+
+.deed-notice {
+  color: var(--deed-gold);
+}
+
+.deed-signature {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.deed-signature button {
+  flex: none;
+  min-height: 44px;
+  color: var(--deed-gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.deed-more {
+  border-top: 1px solid var(--deed-line);
+}
+
+.deed-more summary {
+  line-height: 22px;
+  min-height: 44px;
+  padding: 11px 3px;
+  font-weight: 550;
+}
+
+.deed-more > a,
+.deed-more button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px;
+  color: var(--deed-gold);
+  border-radius: 14px;
+}
+
+.deed-more svg {
+  width: 16px;
+  height: 16px;
+}
+
+.deed-more details[open] {
+  padding-bottom: 12px;
+}
+
+.deed-more p a {
+  display: inline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 760px) and (min-height: 540px) {
+  .deed-heading .deed-edit-link {
+    display: none;
+  }
+
+  .cabin-modal-surface.deed-modal {
+    width: min(898px, 100vw - 40px);
+    padding: 14px 22px 22px;
+    gap: 14px;
+  }
+
+  .deed-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 24px;
+    height: min(682px, 100dvh - 140px);
+    overflow: visible;
+  }
+
+  .deed-print {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .deed-switch {
+    flex: none;
+  }
+
+  .deed-proof {
+    flex: 1;
+  }
+
+  .deed-editor {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: 12px;
+    padding: 0 8px 2px 3px;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 350px) {
+  .deed-actions button,
+  .deed-switch button {
+    font-size: 13px;
+  }
+
+  .deed-actions button {
+    gap: 3px;
+    padding-inline: 3px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .deed-more :is(button:enabled, summary, a):hover,
+  .deed-switch button[aria-pressed="false"]:hover {
+    color: white;
+    background: rgb(255 255 255 / 8%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .deed-switch button,
+  .deed-more button {
+    transition: transform 120ms var(--deed-ease);
+  }
+
+  .deed-switch button:active:not(:focus-visible),
+  .deed-more button:active:not(:focus-visible) {
+    transform: scale(.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deed-switch::before {
+    transition: none;
+  }
+}

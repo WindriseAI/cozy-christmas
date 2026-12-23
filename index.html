@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>北境星光 · 光影工坊</title>
+    <meta name="theme-color" content="#120e10" />
+    <link rel="preload" as="image" href="./assets/conservatory/oak.webp" crossorigin="anonymous" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23161318'/%3E%3Cpath d='M32 10 L35 28 L54 32 L35 36 L32 54 L29 36 L10 32 L29 28 Z' fill='%23E6C280'/%3E%3C/svg%3E" />
+  </head>
+  <body class="bg-[#120e10] text-[#f4ecdf] antialiased selection:bg-[#e6c280]/30 selection:text-[#fff6e5]">
+    <picture id="opening" style="position:fixed;inset:0;z-index:1;pointer-events:none" aria-busy="true">
+      <source media="(max-aspect-ratio: 3/5)" srcset="./assets/opening-portrait.webp" />
+      <img src="./assets/opening-wide.webp" fetchpriority="high" alt="正在加载三维圣诞屋" style="width:100%;height:100%;object-fit:cover" />
+    </picture>
+    <div id="root"></div>
+    <script src="./config.js"></script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

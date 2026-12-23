@@ -1,0 +1,199 @@
+/* Customize panel: one quiet glass surface with a single reading column. */
+.customize-modal {
+  --customize-ink: #f8eedc;
+  --customize-muted: #cfbea5;
+  --customize-line: rgb(246 216 166 / 0.2);
+  --customize-well: rgb(22 18 20 / 0.2);
+  gap: 12px;
+  width: min(95vw, 520px) !important;
+  max-width: calc(100vw - 16px) !important;
+  max-height: calc(100dvh - 16px) !important;
+  padding: clamp(17px, 4vw, 23px) clamp(14px, 4.5vw, 22px) 14px !important;
+  background: rgb(22 24 30 / 0.22) !important;
+  border-color: rgb(255 239 212 / 0.32) !important;
+  overflow: hidden !important;
+}
+
+.customize-modal .customize-title {
+  font-size: clamp(1rem, 4.6vw, 1.12rem);
+  line-height: 1.25;
+}
+
+.customize-modal .customize-arrange {
+  min-height: 44px;
+  white-space: nowrap;
+  border-color: rgb(246 216 166 / 0.34);
+  background: rgb(246 216 166 / 0.1);
+  color: var(--customize-ink);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.customize-modal .customize-arrange:hover {
+  border-color: rgb(246 216 166 / 0.64);
+  background: rgb(246 216 166 / 0.17);
+}
+
+.customize-modal .customize-arrange:active {
+  transform: scale(0.985);
+}
+
+.customize-modal .customize-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  min-width: 0;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid rgb(246 216 166 / 0.16);
+  background: rgb(18 19 24 / 0.18);
+}
+
+.customize-modal .customize-tabs > button {
+  min-width: 0;
+  padding-inline: 0.25rem;
+  color: #f2e6d3;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+.customize-modal .customize-tabs > button:has([data-glass-highlight]) {
+  color: #2d1b10;
+}
+
+.customize-modal .customize-scroll {
+  min-height: 0;
+  max-height: 560px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(246 216 166 / 0.35) transparent;
+}
+
+/* The lens canvas includes a transparent margin around the track. */
+.customize-modal .customize-sliders {
+  overflow: clip;
+}
+
+.customize-modal .customize-sliders .tabular-nums {
+  color: #ffe3af;
+}
+
+.customize-modal .customize-scroll :is(.text-xs, .text-\[10px\], .text-\[11px\]),
+.customize-modal .customize-scroll [aria-label="选择默认夜景"] button {
+  font-size: 13px;
+}
+
+.customize-modal .customize-scroll [data-testid^="custom-theme-"] {
+  padding-inline: 3px;
+}
+
+.customize-modal .customize-scroll .grid-cols-3 .truncate {
+  max-width: 100%;
+}
+
+.customize-modal .customize-scroll > div > div,
+.customize-modal .customize-scroll > div > label + div,
+.customize-modal .customize-scroll > div > div.rounded-xl {
+  border-color: var(--customize-line);
+  background: var(--customize-well);
+}
+
+.customize-modal input,
+.customize-modal textarea {
+  min-height: 44px;
+  border-color: rgb(246 216 166 / 0.22) !important;
+  background: rgb(18 17 20 / 0.22) !important;
+  color: var(--customize-ink);
+  font-size: 15px;
+}
+
+.customize-modal textarea {
+  min-height: 76px;
+}
+
+.customize-modal input:focus,
+.customize-modal textarea:focus {
+  border-color: rgb(246 216 166 / 0.7) !important;
+  box-shadow: 0 0 0 3px rgb(246 216 166 / 0.1);
+}
+
+.customize-modal button,
+.customize-modal input,
+.customize-modal textarea {
+  touch-action: manipulation;
+}
+
+.customize-modal button:not(.customize-arrange) {
+  min-height: 44px;
+}
+
+.customize-modal [data-testid="custom-theme-emerald"],
+.customize-modal [data-testid="custom-theme-champagne"],
+.customize-modal [data-testid="custom-theme-frost"],
+.customize-modal [data-testid="custom-theme-rose"] {
+  min-height: 44px;
+}
+
+.customize-modal .grid.grid-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.customize-modal .grid.grid-cols-3 > div {
+  min-width: 0;
+  border-color: var(--customize-line);
+  background: rgb(18 17 20 / 0.18);
+}
+
+.customize-modal .grid.grid-cols-3 img {
+  min-width: 0;
+}
+
+.customize-modal [data-testid="custom-gift-row"] {
+  min-height: 64px;
+  border-color: var(--customize-line);
+  background: rgb(18 17 20 / 0.18);
+}
+
+.customize-modal [data-testid="custom-gift-row"] button,
+.customize-modal [aria-label="清空此格照片"],
+.customize-modal [aria-label="删除这颗礼物"] {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.customize-modal .customize-scroll .customize-share-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  /* Reserve space for the glass lens beyond each button's bounds. */
+  padding: 10px;
+  background: transparent;
+}
+
+.customize-modal .customize-share-actions button {
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 6px;
+}
+
+@media (max-width: 360px) {
+  .customize-modal {
+    padding-inline: 12px !important;
+  }
+
+  .customize-modal .customize-tabs > button {
+    padding-inline: 1px;
+    font-size: 13px;
+  }
+
+  .customize-modal .grid.grid-cols-3 {
+    gap: 0.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .customize-modal .customize-arrange {
+    transition: none;
+  }
+}
